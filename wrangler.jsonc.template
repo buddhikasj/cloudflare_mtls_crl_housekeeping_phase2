@@ -1,0 +1,77 @@
+/**
+ * Wrangler Configuration Template - CRL Housekeeping Phase 2
+ * 
+ * Copy this file to wrangler.jsonc and update the placeholder values.
+ * 
+ * For more details: https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cron-crl-housekeeping-phase2",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-06-23",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true
+	},
+
+	/**
+	 * Environment Variables
+	 * Replace placeholder values with your actual configuration
+	 */
+	"vars": {
+		"CLOUDFLARE_ACCOUNT_ID": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+		"KV_CRL_METADATA": "YOUR_KV_CRL_METADATA_NAMESPACE_ID",
+		"KV_CRL_SERIALS": "YOUR_KV_CRL_SERIALS_NAMESPACE_ID",
+		"LARGE_CRL_QUEUE_ID": "YOUR_LARGE_CRL_QUEUE_NAMESPACE_ID",
+		"ENABLE_QUEUE_PROCESSING": "true"
+	},
+
+	/**
+	 * Cron Triggers
+	 * Default: Every 5 minutes
+	 */
+	"triggers": {
+		"crons": [
+			"*/5 * * * *"
+		]
+	},
+	
+	/**
+	 * Container Configuration
+	 */
+	"containers": [
+		{
+			"class_name": "CRLHousekeepingContainerPhase2",
+			"image": "./Dockerfile",
+			"max_instances": 1,
+			"name": "crl-housekeeping-container-phase2"
+		}
+	],
+	
+	/**
+	 * Durable Objects Configuration
+	 */
+	"durable_objects": {
+		"bindings": [
+			{
+				"class_name": "CRLHousekeepingContainerPhase2",
+				"name": "CRL_HOUSEKEEPING_CONTAINER_PHASE2"
+			}
+		]
+	},
+	
+	/**
+	 * Migrations Configuration
+	 */
+	"migrations": [
+		{
+			"new_sqlite_classes": [
+				"CRLHousekeepingContainerPhase2"
+			],
+			"tag": "v1"
+		}
+	]
+}
